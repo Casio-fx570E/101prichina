@@ -48,11 +48,11 @@
     overflow: hidden;
     cursor: pointer;
     aspect-ratio: 4 / 5;
-    background: rgba(255, 255, 255, .03);   /* было .08 — теперь почти невидимо */
-    border: 1px solid rgba(255, 255, 255, .12); /* было .18 */
-    backdrop-filter: blur(2px);              /* было 3px */
+    background: rgba(255, 255, 255, .03);
+    border: 1px solid rgba(255, 255, 255, .12);
+    backdrop-filter: blur(2px);
     -webkit-backdrop-filter: blur(2px);
-    box-shadow: 0 2px 10px rgba(0,0,0,.18);  /* было .25 */
+    box-shadow: 0 2px 10px rgba(0,0,0,.18);
     transform-origin: center center;
     will-change: transform;
     z-index: 1;
@@ -64,7 +64,7 @@
 
   .card.is-hover {
     z-index: 50;
-    background: rgba(255, 255, 255, .10);   /* было .14 */
+    background: rgba(255, 255, 255, .10);
     box-shadow: 0 30px 70px rgba(0,0,0,.55);
   }
 
@@ -76,12 +76,12 @@
     object-fit: cover;
     display: block;
     pointer-events: none;
-    opacity: .35;                            /* было .55 — фото бледнее */
+    opacity: .35;
     transition: opacity .25s ease, filter .25s ease;
   }
 
   .card.is-hover .card__img {
-    opacity: .85;                            /* было .95 — фото проявляется */
+    opacity: .85;
     filter: brightness(1.05);
   }
 
@@ -91,8 +91,8 @@
     pointer-events: none;
     background: linear-gradient(
       to bottom,
-      rgba(0,0,0,.05) 0%,                   /* было .15 */
-      rgba(0,0,0,.20) 100%                  /* было .35 */
+      rgba(0,0,0,.05) 0%,
+      rgba(0,0,0,.20) 100%
     );
   }
 
@@ -160,6 +160,26 @@
 
   .card.is-hover .card__glare { opacity: 1; }
 
+  /* ===== Медиа на карточке ===== */
+  .card__media {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,.85);
+  }
+  .card__media.active { display: flex; }
+
+  .card__media audio { width: 90%; }
+  .card__media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #000;
+  }
+
   /* ================= Модалка ================= */
   .modal {
     position: fixed;
@@ -182,7 +202,7 @@
     background: #111;
     border-radius: 18px;
     width: 100%;
-    max-width: 560px;
+    max-width: 720px;
     overflow: hidden;
     touch-action: pan-y;
     box-shadow: 0 30px 80px rgba(0,0,0,.6);
@@ -216,19 +236,23 @@
 
   .modal__content:hover .modal__glare { opacity: 1; }
 
+  /* ===== Фото в модалке — не обрезается ===== */
   .modal__photo {
     position: relative;
     width: 100%;
-    aspect-ratio: 4 / 3;
-    background: #222;
+    max-height: 70vh;
+    background: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
   }
 
   .modal__img {
-    position: absolute;
-    inset: 0;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
+    max-height: 70vh;
+    object-fit: contain;
     display: block;
   }
 
@@ -528,8 +552,8 @@
 
     .card {
       border-radius: 8px;
-      background: rgba(255, 255, 255, .03);    /* было .07 */
-      border: 1px solid rgba(255, 255, 255, .10); /* было .15 */
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid rgba(255, 255, 255, .10);
       backdrop-filter: blur(1.5px);
       -webkit-backdrop-filter: blur(1.5px);
       box-shadow: 0 1px 4px rgba(0,0,0,.2);
@@ -565,10 +589,11 @@
     .card__overlay {
       background: linear-gradient(
         to bottom,
-        rgba(0,0,0,.04) 0%,                   /* было .10 */
-        rgba(0,0,0,.18) 100%                  /* было .30 */
+        rgba(0,0,0,.04) 0%,
+        rgba(0,0,0,.18) 100%
       );
     }
+  }
 
   @media (hover: none) {
     .card.is-hover { z-index: 1; }
@@ -584,13 +609,13 @@
 </head>
 <body>
 
-<!-- Фоновая музыка -->
-<audio id="bgMusic" loop preload="auto">
+<!-- Фоновая музыка (изначально замьючена) -->
+<audio id="bgMusic" loop preload="auto" muted>
   <source src="assets/101prichina.mp3" type="audio/mpeg">
 </audio>
 
-<!-- Кнопка звука -->
-<button class="sound-toggle" id="soundToggle" aria-label="Выключить звук" title="Выключить звук">🔊</button>
+<!-- Кнопка звука (изначально выключена) -->
+<button class="sound-toggle muted" id="soundToggle" aria-label="Включить звук" title="Включить звук">🔇</button>
 
 <!-- ===== 1. Стартовый прелоадер ===== -->
 <div class="screen preloader" id="preloaderStart">
@@ -659,67 +684,67 @@
 
 <script>
 /* =========================================================
-   ДАННЫЕ: 101 объект { reason, img, text }
+   ДАННЫЕ: 101 объект { reason, img, text, audio?, video? }
    ========================================================= */
 const DATA = [
   { reason: "За то, что была со мной когда мне было очень грустно", img: "assets/ФОтки на карточки/1.png", text: "Делаешь меня самым счастливым. 30.08" },
-  { reason: "За то, что вспомнила, что мне нужно сдать анализы", img: "assets/ФОтки на карточки/2.jpg", text: "Ты замечаешь мелочи, которые для других не видны. 01.09" },
-  { reason: "За то, что чувствует мои эмоции", img: "assets/ФОтки на карточки/3.jpg", text: "Ты замечаешь, когда мне грустно, и умеешь подбодрить." },
-  { reason: "За то, что очень красивая", img: "assets/ФОтки на карточки/4.jpg", text: "В твоём взгляде я вижу всё, что не сказано словами." },
+  { reason: "За то, что вспомнила, что мне нужно сдать анализы", img: "assets/ФОтки на карточки/2.jpg", text: "Замечаешь всёёёёёёё, моя принцесса. 01.09" },
+  { reason: "За то, что чувствует мои эмоции", img: "assets/ФОтки на карточки/3.jpg", text: "Ты замечаешь, когда мне грустно, нает какой у меня мууууд, ааааааа, меня читааают" },
+  { reason: "САМАЯ КРАСИВАЯ IN THEEE WOOOORLD", img: "assets/ФОтки на карточки/4.jpg", text: "Самый прекрасный и очаровательный человечек" },
   { reason: "За то, что объяснила, что её задело", img: "assets/ФОтки на карточки/5.jpg", text: "Ты всегда говоришь правду, даже когда это непросто. 26.08" },
   { img: "assets/ФОтки на карточки/6.jpg" },
-  { reason: "За красивый и комфортный голос", img: "assets/ФОтки на карточки/7.jpg", text: "Я узнаю его из тысячи и всегда улыбаюсь в ответ." },
-  { reason: "За искреннее общение", img: "assets/ФОтки на карточки/8.jpg", text: "С тобой не нужно притворяться." },
-  { reason: "За звонки", img: "assets/ФОтки на карточки/9.jpg", text: "«Доброе утро» от тебя — лучшее начало дня." },
-  { reason: "За доброжелательность к людям", img: "assets/ФОтки на карточки/10.jpg", text: "Ты помогаешь людям, даже когда тебя об этом не просят." },
+  { reason: "За красивый и комфортный голос", img: "assets/ФОтки на карточки/7.jpg", text: "Такой миленькииий" },
+  { reason: "За искреннее общение", img: "assets/ФОтки на карточки/8.jpg", text: "С тобой не нужно притворяться" },
+  { reason: "За звонки", img: "assets/ФОтки на карточки/9.jpg", text: "После уника ехать или в уник и слушать ангельский голосок, дорога теперь ощущается по другому, так тепло" },
+  { reason: "За доброжелательность к людям", img: "assets/ФОтки на карточки/10.jpg", text: "Ты помогаешь людям, даже когда тебя об этом не просят" },
   { reason: "За то, что не скрывает, что было неприятно", img: "assets/ФОтки на карточки/11.jpg", text: "Ты говоришь правду, даже когда это неприятно. 26.08" },
   { img: "assets/ФОтки на карточки/12.jpg" },
-  { reason: "За любовь к животным", img: "assets/ФОтки на карточки/13.jpg", text: "Ты умеешь быть добрым(ой) даже к тем, кто не скажет спасибо." },
-  { reason: "За то, что рассказывает всё", img: "assets/ФОтки на карточки/14.jpg", text: "С тобой легко говорить на любые темы." },
-  { reason: "За твою прекрасную улыбку", img: "assets/ФОтки на карточки/15.jpg", text: 'Я так обожаю когда ты мне показываешь язык, такая миилая.'},
-  { reason: "За доброту", img: "assets/ФОтки на карточки/16.jpg", text: "Ты делаешь хорошее просто так." },
-  { reason: "За искренность", img: "assets/ФОтки на карточки/17.jpg", text: "Ты не играешь, а живёшь по-настоящему." },
+  { reason: "За любовь к животным", img: "assets/ФОтки на карточки/13.jpg", text: "Ты умеешь быть доброй даже к тем, кто не скажет спасибо." },
+  { reason: "За то, что рассказывает всё", img: "assets/ФОтки на карточки/14.jpg", text: "Самые непринуждённые диалоги запоминаются на годы" },
+  { reason: "За твою прекрасную улыбку", img: "assets/ФОтки на карточки/15.jpg", text: "Я так обожаю когда ты мне показываешь язык, такая миилая." },
+  { reason: "За доброту", img: "assets/ФОтки на карточки/16.jpg", text: "Ты делаешь хорошее просто так" },
+  { reason: "За искренность", img: "assets/ФОтки на карточки/17.jpg", text: "Ты не играешь, а живёшь по-настоящему" },
   { img: "assets/ФОтки на карточки/18.jpg" },
-  { reason: "За уверенность в нашем совместном будущем", img: "assets/ФОтки на карточки/19.jpg", text: "Ты думаешь о нас на годы вперёд." },
-  { reason: "За целеустремлённость", img: "assets/ФОтки на карточки/20.jpg", text: "Если ты что-то решил(а) — это обязательно случится." },
-  { reason: "За умение дружить", img: "assets/ФОтки на карточки/21.jpg", text: "Ты всегда рядом, когда нужна помощь." },
-  { reason: "За милые голосовые", img: "assets/ФОтки на карточки/22.jpg", text: "В каждом слове — тепло." },
-  { reason: "За чудесные кружки", img: "assets/ФОтки на карточки/23.jpg", text: "В каждом твоём движении — забота." },
+  { reason: "За уверенность в нашем совместном будущем", img: "assets/ФОтки на карточки/19.jpg", text: "Ты думаешь о нас на годы вперёд" },
+  { reason: "За целеустремлённость", img: "assets/ФОтки на карточки/20.jpg", text: "Если что-то нужно, сделается железно" },
+  { reason: "За умение дорожить", img: "assets/ФОтки на карточки/21.jpg", text: "Лю" },
+  { reason: "За милые голосовые", img: "assets/ФОтки на карточки/22.jpg", text: "От слов становится так тепло" },
+  { reason: "За чудесные кружки", img: "assets/ФОтки на карточки/23.jpg", text: "ОНИ ВСЕ ОЧЕЕЕЕЕЕНЬ МИЛАШНЫЕ И МОИ ЛЮБИМЫЫЕ" },
   { img: "assets/ФОтки на карточки/24.jpg" },
-  { reason: "За то, что рассказывает всё", img: "assets/ФОтки на карточки/25.jpg", text: "Ты рассказываешь о любимом деле — глаза горят." },
-  { reason: "За ласковость", img: "assets/ФОтки на карточки/26.jpg", text: "В каждом жесте — тепло." },
-  { reason: "За нежность", img: "assets/ФОтки на карточки/27.jpg", text: "В каждом твоём движении — забота." },
-  { reason: "За милоту", img: "assets/ФОтки на карточки/28.jpg", text: "Ты умеешь делать обычное волшебным." },
-  { reason: "За эмоциональную близость", img: "assets/ФОтки на карточки/29.jpg", text: "С тобой не нужно притворяться. 03.12" },
+  { reason: "За то, что рассказывает всё", img: "assets/ФОтки на карточки/25.jpg", text: "Самые тёплые диалоги" },
+  { reason: "За ласковость", img: "assets/ФОтки на карточки/26.jpg", text: "Кисик самый ласковый" },
+  { reason: "За нежность", img: "assets/ФОтки на карточки/27.jpg", text: "Кисик самый нежный" },
+  { reason: "За милоту", img: "assets/ФОтки на карточки/28.jpg", text: "Мояя милашееечкаа" },
+  { reason: "За эмоциональную близость", img: "assets/ФОтки на карточки/29.jpg", text: "Моя любовь 03.12" },
   { img: "assets/ФОтки на карточки/30.jpg" },
-  { reason: 'Добродушие', img: "assets/ФОтки на карточки/31.jpg", text: 'Добрая душа' },
-  { img: "assets/ФОтки на карточки/32.jpg"},
-  { reason: "За видеозвонки", img: "assets/ФОтки на карточки/33.jpg", text: "Одна твоя улыбка — и усталость как рукой снимает." },
-  { reason: "За утренние звонки", img: "assets/ФОтки на карточки/34.jpg", text: "С неё начинается мой день." },
-  { reason: "За заботу", img: "assets/ФОтки на карточки/35.jpg", text: "Ты замечаешь, когда мне плохо, раньше, чем я скажу." },
+  { reason: "Добродушие", img: "assets/ФОтки на карточки/31.jpg", text: "Добрая душа" },
+  { reason: 'Все фотки', img: "assets/ФОтки на карточки/32.jpg", text: 'СКИДЫВАЕШЬ ВСЕ ФОТКИИИ, А Я ИМИ ЛЮБУУУУЮСЬ'},
+  { reason: "С тобой спокойно", img: "assets/ФОтки на карточки/33.jpg", text: "Просто такой чил для меняя"},
+  { reason: "За утренние звонки", img: "assets/ФОтки на карточки/34.jpg", text: "Самые лучшие дни начинаются с звонков" },
+  { reason: "За заботу", img: "assets/ФОтки на карточки/35.jpg", text: "Ты замечаешь, когда мне плохо, раньше, чем я скажу" },
   { img: "assets/ФОтки на карточки/36.jpg" },
-  { img: "assets/ФОтки на карточки/37.jpg" },
-  { reason: "За то, что рассказывает эмоции и истории за день", img: "assets/ФОтки на карточки/38.jpg", text: "Я люблю слушать, как ты рассказываешь о том, что тебе дорого." },
-  { reason: "За то, что интересно моё мнение со стороны", img: "assets/ФОтки на карточки/39.jpg", text: "Ты умеешь слушать не перебивая и слышать между строк." },
-  { reason: "За память", img: "assets/ФОтки на карточки/40.jpg", text: "Ты всегда помнишь о тех, кто тебе дорог." },
-  { reason: "За интеллект", img: "assets/ФОтки на карточки/41.jpg", text: "Твои советы всегда попадают в точку." },
+  { reason: "За то, что рассказывает эмоции и истории за день", img: "assets/ФОтки на карточки/37.jpg", text: "Я люблю слушать, как ты рассказываешь о том, что тебе дорого" },
+  { reason: "Божечки фигурка", img: "assets/ФОтки на карточки/38.jpg", text: 'любимая спортсменочкааа'},
+  { reason: "За то, что интересно моё мнение со стороны", img: "assets/ФОтки на карточки/39.jpg", text: "Ты умеешь слушать не перебивая и слышать между строк" },
+  { reason: "За память", img: "assets/ФОтки на карточки/40.jpg", text: "Ты всегда помнишь о тех, кто тебе дорог" },
+  { reason: "За интеллект", img: "assets/ФОтки на карточки/41.jpg", text: "Твои когнитивные способности гораздо выше, чем только можно представить, невероятные" },
   { img: "assets/ФОтки на карточки/42.jpg" },
   { reason: "За откровенность", img: "assets/ФОтки на карточки/43.jpg", text: "Ты не боишься говорить о главном." },
-  { reason: "За ночные разговоры", img: "assets/ФОтки на карточки/44.jpg", text: "Иногда тишина с тобой — лучше любых слов." },
-  { reason: "За то, что засыпаем по звонку", img: "assets/ФОтки на карточки/45.jpg", text: "Ты умеешь создать уют, в котором спится спокойно." },
-  { reason: "За стиль одежды", img: "assets/ФОтки на карточки/46.jpg", text: "Во всём — от музыки до мелочей — чувствуется стиль." },
-  { reason: "За отправку новостей", img: "assets/ФОтки на карточки/47.jpg", text: "«Доброе утро» от тебя — лучшее начало дня." },
+  { reason: "За ночные разговоры", img: "assets/ФОтки на карточки/94.jpg", text: "Греют душу больше всего" },
+  { reason: "За то, что засыпаем по звонку", img: "assets/ФОтки на карточки/45.jpg", text: "Самый сладкий сон" },
+  { reason: "За стайййл", img: "assets/ФОтки на карточки/46.jpg", text: "Во всём естььь свой стаййл" },
+  { reason: "За отправку новостей", img: "assets/ФОтки на карточки/47.jpg", text: "Наю все новости" },
   { img: "assets/ФОтки на карточки/48.jpg" },
-  { reason: "За поддержку", img: "assets/ФОтки на карточки/49.jpg", text: "С тобой я верю, что справлюсь с чем угодно." },
-  { reason: "За то, что объяснила, что было неприятно", img: "assets/ФОтки на карточки/50.jpg", text: "Ты говоришь правду, даже когда это тяжело. 6.10" },
-  { reason: "За то, что всегда говорит, что неприятно", img: "assets/ФОтки на карточки/51.jpg", text: "Ты не боишься говорить о главном." },
-  { reason: "За то, что каждое мгновение вместе ценится больше всего", img: "assets/ФОтки на карточки/52.jpg", text: "Ты не тратишь его впустую." },
-  { reason: "За ощущение дома", img: "assets/ФОтки на карточки/53.jpg", text: "С тобой любое место становится домом." },
+  { img: "assets/ФОтки на карточки/49.jpg" },
+  { img: "assets/ФОтки на карточки/50.jpg" },
+  { img: "assets/ФОтки на карточки/51.jpg" },
+  { img: "assets/ФОтки на карточки/52.jpg" },
+  { img: "assets/ФОтки на карточки/53.jpg" },
   { reason: "За милые тиктоки", img: "assets/ФОтки на карточки/54.jpg", text: "Ты скидываешь мне самые милые тики токии" },
-  { reason: "За то, что всегда на моей стороне", img: "assets/ФОтки на карточки/55.jpg", text: "Ты — моя опора." },
-  { reason: "За её любовь ко мне", img: "assets/ФОтки на карточки/56.jpg", text: "В твоих словах — целый мир." },
-  { reason: "За то, что дорожит мною", img: "assets/ФОтки на карточки/57.jpg", text: "Ты веришь в нас даже в трудные времена." },
-  { reason: "За то, что понимает меня с полуслова", img: "assets/ФОтки на карточки/58.jpg", text: "Ты умеешь слушать не перебивая и слышать между строк." },
+  { reason: "За то, что всегда на моей стороне", img: "assets/ФОтки на карточки/55.jpg", text: "Хы, экономичка улетела в бан за секундууу" },
+  { reason: "За любовь ко мне", img: "assets/ФОтки на карточки/56.jpg", text: "Люблю больше всего на свете" },
+  { reason: "За то, что дорожит мною", img: "assets/ФОтки на карточки/57.jpg", text: "И показывает это всеми поступками" },
+  { reason: "За то, что понимает меня с полуслова", img: "assets/ФОтки на карточки/58.jpg", text: "Так читать меня как книгууу)))" },
   { reason: "За ощущение близости даже на расстоянии", img: "assets/ФОтки на карточки/59.jpg", text: "В твоих объятиях боль становится меньше." },
   { img: "assets/ФОтки на карточки/60.jpg" },
   { reason: "За любовь к жизни", img: "assets/ФОтки на карточки/61.jpg", text: "Ты заражаешь оптимизмом всех вокруг." },
@@ -727,39 +752,39 @@ const DATA = [
   { reason: "За то, что принимает таким, какой я есть («но я тебя любым люблю»)", img: "assets/ФОтки на карточки/63.jpg", text: "Ты принимаешь меня таким(ой), какой(ая) я есть." },
   { reason: "За то, что принимает таким, какой я есть", img: "assets/ФОтки на карточки/64.jpg", text: "Ты принимаешь меня таким(ой), какой(ая) я есть." },
   { reason: "За то, что ценит каждое мгновение вместе", img: "assets/ФОтки на карточки/65.jpg", text: "Ты не тратишь его впустую." },
-  { reason: "За то, что всегда говорит о том, что её беспокоит", img: "assets/ФОтки на карточки/66.jpg", text: "Ты не боишься говорить о главном." },
-  { reason: "За то, что каждый день в телефоне она пишет мне", img: "assets/ФОтки на карточки/67.jpg", text: "«Доброе утро» от тебя — лучшее начало дня." },
+  { img: "assets/ФОтки на карточки/66.jpg" },
+  { reason: "67%", img: "assets/ФОтки на карточки/67.jpg", text: "Я ЗНАЮ КАЖДЫЙ СИКС СЕВЕН процент на телефоне и не только на телефонеееее.Ы ФА 67676767676767" },
   { reason: "За то, что милая во сне", img: "assets/ФОтки на карточки/68.jpg", text: "Ты умеешь создать уют, в котором спится спокойно." },
-  { img: "assets/ФОтки на карточки/69.jpg" },
-  { img: "assets/ФОтки на карточки/70.jpg" },
-  { reason: "За прекрасные глазки",  img: "assets/ФОтки на карточки/71.jpg", text: "Самые глубокие и красивые глаза на свете." },
+  { reason: "Стала частью моей рутинной жизни", img: "assets/ФОтки на карточки/69.jpg", text: "День без тебя уже не представляется возможным или хоть капельку счастливым" },
+  { reason: "Глвыный источник счастья", img: "assets/ФОтки на карточки/70.jpg", text: "Счастливее чем с тобой, я никогда не будуу" },
+  { reason: "За прекрасные глазки", img: "assets/ФОтки на карточки/71.jpg", text: "Самые глубокие и красивые глаза на свете." },
   { img: "assets/ФОтки на карточки/72.jpg" },
-  { img: "assets/ФОтки на карточки/73.jpg" },
-  { img: "assets/ФОтки на карточки/74.jpg" },
-  { img: "assets/ФОтки на карточки/75.jpg" },
-  { img: "assets/ФОтки на карточки/76.jpg" },
-  { img: "assets/ФОтки на карточки/77.jpg" },
+  { reason: "Стала частью моей рутинной жизни", img: "assets/ФОтки на карточки/73.jpg", text: "День без тебя уже не представляется возможным или хоть капельку счастливым" },
+  { reason: "Часть моей души", img: "assets/ФОтки на карточки/74.jpg", text: "Моя душа" },
+  { reason: "Important", img: "assets/ФОтки на карточки/75.jpg", text: "Ты самый важный человечек для меня" },
+  { reason: "За видеозвонки", img: "assets/ФОтки на карточки/76.jpg", text: "Любуууюсь в них 24/7" },
+  { reason: "Ты принимаешь меня таким какой я есть", img: "assets/ФОтки на карточки/77.jpg", text: "Даже зная мои недостатки ты со мной, я самый счастливый человек на планете" },
   { img: "assets/ФОтки на карточки/78.jpg" },
-  { img: "assets/ФОтки на карточки/79.jpg" },
-  { img: "assets/ФОтки на карточки/80.jpg" },
-  { img: "assets/ФОтки на карточки/81.jpg" },
-  { img: "assets/ФОтки на карточки/82.jpg" },
-  { img: "assets/ФОтки на карточки/83.jpg" },
+  { reason: "Обнимашки?", img: "assets/ФОтки на карточки/79.jpg", text: "Обнимашкиии" },
+  { reason: "За поддержку", img: "assets/ФОтки на карточки/80.jpg", text: "С тобой я верю, что справлюсь с чем угодно, рряльна" },
+  { reason: "За то, что объяснила, что было неприятно", img: "assets/ФОтки на карточки/81.jpg", text: "Ты говоришь правду, даже когда это тяжело. 6.10" },
+  { reason: "За то, что всегда говорим, что неприятно", img: "assets/ФОтки на карточки/82.jpg", text: "Всегда говорим о главном" },
+  { reason: "За то, что каждое мгновение вместе ценится больше всего", img: "assets/ФОтки на карточки/83.jpg" },
   { img: "assets/ФОтки на карточки/84.jpg" },
-  { img: "assets/ФОтки на карточки/85.jpg" },
-  { img: "assets/ФОтки на карточки/86.jpg" },
-  { img: "assets/ФОтки на карточки/87.jpg" },
-  { img: "assets/ФОтки на карточки/88.jpg" },
-  { img: "assets/ФОтки на карточки/89.jpg" },
+  { reason: "За то, что всегда говорит о том, что её беспокоит", img: "assets/ФОтки на карточки/85.jpg", text: "Кисик никогда не молчит, если что-то задело" },
+  { reason: "Молчание", img: "assets/ФОтки на карточки/86.jpg", text: "В тишине главный наш покой" },
+  { reason: "Самый близкий мой человечек", img: "assets/ФОтки на карточки/87.jpg", text: "Я могу рассказывать всё и быть собойй" },
+  { reason: "За ощущение дома", img: "assets/ФОтки на карточки/88.jpg", text: "Любое место становится домом." },
+  { reason: "Запиши кружок, пожааалуйстааа", img: "assets/ФОтки на карточки/89.jpg", text: "Ой, киисяя" },
   { img: "assets/ФОтки на карточки/90.jpg" },
-  { img: "assets/ФОтки на карточки/91.jpg" },
-  { img: "assets/ФОтки на карточки/92.jpg" },
-  { img: "assets/ФОтки на карточки/93.jpg" },
-  { img: "assets/ФОтки на карточки/94.jpg" },
+  { reason: "МЫ мемчикиии", img: "assets/ФОтки на карточки/91.jpg", text: "аххахаххаххахахахахах" },
+  { reason: "I want to be yours forever", img: "assets/ФОтки на карточки/88.jpg", text: "Всегда выбираешь меня, я это очень ценю, спасибо, кис, что ты со мной, сука, я так счастлив, это моя самая длинная причина, я хочу любить тебя вечно, моя сладость..." },
+  { reason: "За самое любимое ГС", img: "assets/ФОтки на карточки/933.png", audio: "assets/ФОтки на карточки/audio_2026-12-04_03-11-12.ogg" },
+  { reason: "За самый любимый кружок", img: "assets/ФОтки на карточки/944.png", video: "assets/ФОтки на карточки/video.mp4" },
   { reason: "За отношение к мелочам", img: "assets/ФОтки на карточки/955.jpg" },
   { img: "assets/ФОтки на карточки/96.jpg" },
-  { reason: "За самое любимое ГС", img: "assets/ФОтки на карточки/97.jpg" },
-  { reason: "За самый любимый кружок", img: "assets/ФОтки на карточки/98.jpg" },
+  { img: "assets/ФОтки на карточки/97.jpg" },
+  { img: "assets/ФОтки на карточки/98.jpg" },
   { img: "assets/ФОтки на карточки/99.jpg" },
   { img: "assets/ФОтки на карточки/100.jpg" },
   { reason: "За проявление любви", img: "assets/ФОтки на карточки/1011.jpg", text: "Твои слова любви, самый сильный наркотик для меня." }
@@ -784,6 +809,42 @@ const prevBtn      = document.getElementById('prevBtn');
 const nextBtn      = document.getElementById('nextBtn');
 const closeBtn     = document.getElementById('closeBtn');
 
+const bgMusic     = document.getElementById('bgMusic');
+const soundToggle = document.getElementById('soundToggle');
+
+/* ===== Управление фоновой музыкой ===== */
+let musicWasPlayingBeforeMedia = false;
+
+function pauseBgMusicForMedia() {
+  if (!bgMusic.paused) {
+    musicWasPlayingBeforeMedia = true;
+    bgMusic.pause();
+  } else {
+    musicWasPlayingBeforeMedia = false;
+  }
+}
+
+function resumeBgMusicAfterMedia() {
+  if (musicWasPlayingBeforeMedia) {
+    bgMusic.play().catch(() => {});
+    musicWasPlayingBeforeMedia = false;
+  }
+}
+
+/* ===== Остановка всех медиа на карточках ===== */
+function stopAllCardMedia(exceptCard) {
+  document.querySelectorAll('.card__media.active').forEach(m => {
+    if (exceptCard && m.closest('.card') === exceptCard) return;
+    const el = m.querySelector('audio, video');
+    if (el) { el.pause(); el.currentTime = 0; }
+    m.classList.remove('active');
+  });
+  if (!document.querySelector('.card__media.active')) {
+    resumeBgMusicAfterMedia();
+  }
+}
+
+/* ===== Построение сетки ===== */
 function buildGrid() {
   const fragment = document.createDocumentFragment();
   DATA.forEach((d, i) => {
@@ -791,16 +852,48 @@ function buildGrid() {
     card.className = 'card';
     card.dataset.index = i;
     const reason = d.reason || '';
+
+    const mediaHtml = d.audio
+      ? `<div class="card__media" data-media="audio"><audio src="${d.audio}" controls></audio></div>`
+      : d.video
+      ? `<div class="card__media" data-media="video"><video src="${d.video}" controls playsinline loop></video></div>`
+      : '';
+
     card.innerHTML = `
       <img class="card__img" src="${d.img}" alt="${reason}" loading="lazy" decoding="async">
       <div class="card__overlay"></div>
       <div class="card__glare"></div>
+      ${mediaHtml}
       <div class="card__body">
         <div class="card__num">Причина №${i + 1}</div>
         <div class="card__title"><span>${reason}</span></div>
       </div>
     `;
-    card.addEventListener('click', () => openModal(i));
+
+    card.addEventListener('click', () => {
+      const media = card.querySelector('.card__media');
+      if (media) {
+        const isActive = media.classList.contains('active');
+        stopAllCardMedia(card);
+        if (isActive) {
+          media.classList.remove('active');
+          const el = media.querySelector('audio, video');
+          if (el) { el.pause(); el.currentTime = 0; }
+          if (!document.querySelector('.card__media.active')) {
+            resumeBgMusicAfterMedia();
+          }
+        } else {
+          media.classList.add('active');
+          pauseBgMusicForMedia();
+          const el = media.querySelector('audio, video');
+          if (el) el.play().catch(() => {});
+        }
+        return;
+      }
+      stopAllCardMedia();
+      openModal(i);
+    });
+
     fragment.appendChild(card);
   });
   grid.appendChild(fragment);
@@ -853,9 +946,10 @@ function openModal(index) {
 
 function renderModal() {
   const d = DATA[currentIndex];
-  modalImg.src          = d.img;
   const reason = d.reason || '';
   const text   = d.text   || '';
+
+  modalImg.src           = d.img || '';
   modalImg.alt           = reason;
   modalNum.textContent   = `Причина №${currentIndex + 1}`;
   modalTitle.textContent = reason;
@@ -1042,9 +1136,6 @@ const loginUser  = document.getElementById('loginUser');
 const loginPass  = document.getElementById('loginPass');
 const loginErr   = document.getElementById('loginError');
 
-const bgMusic     = document.getElementById('bgMusic');
-const soundToggle = document.getElementById('soundToggle');
-
 // Пока идёт стартовый прелоадер — блокируем скролл
 document.body.style.overflow = 'hidden';
 
@@ -1083,40 +1174,36 @@ setTimeout(() => {
       loginErr.classList.add('show');
       return;
     }
-    /* if (!passOk) {
-      loginErr.textContent = '143 или 228 — вот правильный пароль';
-      loginErr.classList.add('show');
-      return;
-    } */
 
     // ===== УСПЕХ =====
     heartLogin.stop();
     loginScr.classList.add('hidden');
 
-    // Запуск музыки (пользовательский жест = разрешено)
-    bgMusic.volume = 0;
-    bgMusic.play().then(() => {
-      let v = 0;
-      const fade = setInterval(() => {
-        v += 0.025;
-        if (v >= 0.5) { v = 0.5; clearInterval(fade); }
-        bgMusic.volume = v;
-      }, 100);
-    }).catch(err => console.warn('Музыка:', err));
+    // Запуск музыки (изначально замьючена, но играет)
+    bgMusic.muted = true;
+    bgMusic.volume = 0.5;
+    bgMusic.play().catch(err => console.warn('Музыка:', err));
 
-    // Показ кнопки звука
-    soundToggle.classList.add('visible');
-    soundToggle.textContent = '🔊';
-    soundToggle.classList.remove('muted');
+    // Показ кнопки звука (изначально выключен)
+    soundToggle.classList.add('visible', 'muted');
+    soundToggle.textContent = '🔇';
+    soundToggle.setAttribute('aria-label', 'Включить звук');
+    soundToggle.setAttribute('title', 'Включить звук');
+
     soundToggle.onclick = () => {
-      if (bgMusic.paused) {
-        bgMusic.play();
+      if (bgMusic.muted) {
+        bgMusic.muted = false;
+        if (bgMusic.paused) bgMusic.play();
         soundToggle.textContent = '🔊';
         soundToggle.classList.remove('muted');
+        soundToggle.setAttribute('aria-label', 'Выключить звук');
+        soundToggle.setAttribute('title', 'Выключить звук');
       } else {
-        bgMusic.pause();
+        bgMusic.muted = true;
         soundToggle.textContent = '🔇';
         soundToggle.classList.add('muted');
+        soundToggle.setAttribute('aria-label', 'Включить звук');
+        soundToggle.setAttribute('title', 'Включить звук');
       }
     };
 
